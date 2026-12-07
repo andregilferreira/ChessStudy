@@ -111,3 +111,12 @@ describe('helpers', () => {
     expect(solverMoveCount(backRank)).toBe(1);
   });
 });
+
+describe('accepted alternatives', () => {
+  it('solves with an accepted first move and still fails on others', () => {
+    const fromGame: Puzzle = { ...p(START, ['e2e4', 'e7e5']), accept: ['c7c5'] };
+    expect(submitMove(startPuzzle(fromGame, rules), 'c7c5', rules).kind).toBe('solved');
+    expect(submitMove(startPuzzle(fromGame, rules), 'e7e5', rules).kind).toBe('solved');
+    expect(submitMove(startPuzzle(fromGame, rules), 'a7a6', rules).kind).toBe('wrong');
+  });
+});

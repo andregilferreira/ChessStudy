@@ -1,6 +1,7 @@
 import { chessRules } from '../core/game/chessRules';
 import { repos } from '../data';
 import { createEngineClient, DEPTH_DEFAULT, type WorkerLike } from '../engine/engineClient';
+import { createGameImport } from '../services/gameImport';
 import { createRepertoireService } from '../services/repertoireService';
 import { createPuzzleSource } from '../services/puzzleSource';
 import { createTraining, scheduler } from '../services/training';
@@ -27,4 +28,12 @@ export const ENGINE_DEPTH_KEY = 'engineDepth';
 export const engine = createEngineClient({
   createWorker: () => new Worker(import.meta.env.BASE_URL + 'engine/stockfish-19-lite-single.js') as unknown as WorkerLike,
   maxDepth: async () => (await repos.settings.get<number>(ENGINE_DEPTH_KEY)) ?? DEPTH_DEFAULT,
+});
+
+/** Paste-a-game import: Stockfish reviews the user's moves and their mistakes become SRS puzzles. */
+export const gameImport = createGameImport({
+  repos,
+  rules: chessRules,
+  scheduler,
+  analyse: (fen, o) => engine.analyse(fen, o),
 });

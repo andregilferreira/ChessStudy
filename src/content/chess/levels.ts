@@ -17,7 +17,7 @@ export const contentTypes: ContentTypeDef[] = [
   { id: 'openings', label: 'Openings', route: '/openings', enabled: true, maxShare: 0.4 },
   { id: 'strategy', label: 'Strategy', route: '/strategy', enabled: true, maxShare: 0.25 },
   { id: 'endgames', label: 'Endgames', route: '/endgames', enabled: true, maxShare: 0.35 },
-  { id: 'myGames', label: 'My games', route: '/games', enabled: false, maxShare: 0.25 },
+  { id: 'myGames', label: 'My games', route: '/games', enabled: true, maxShare: 0.25 },
   { id: 'guess', label: 'Guess the move', route: '/guess', enabled: false, maxShare: 0.2 },
   { id: 'visualization', label: 'Visualization', route: '/visualization', enabled: false, maxShare: 0.2 },
   { id: 'rush', label: 'Puzzle Rush', route: '/rush', enabled: false, maxShare: 0.15 },

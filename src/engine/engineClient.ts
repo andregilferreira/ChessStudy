@@ -50,6 +50,13 @@ export const DEPTH_DEFAULT = 18;
 export const clampDepth = (d: number) => Math.min(DEPTH_MAX, Math.max(DEPTH_MIN, Math.round(d)));
 
 /**
+ * Time budget for a search at a given depth setting: `baseMs` at the default
+ * depth, doubling every 4 plies above it and halving every 4 below, so a
+ * higher setting actually gets the time to reach its depth.
+ */
+export const timeForDepth = (depth: number, baseMs: number) => Math.round(baseMs * 2 ** ((clampDepth(depth) - DEPTH_DEFAULT) / 4));
+
+/**
  * Promise API over a UCI engine in a worker. The worker starts on the first
  * request. One search runs at a time: a new request stops the running one,
  * which then rejects with EngineCancelled.

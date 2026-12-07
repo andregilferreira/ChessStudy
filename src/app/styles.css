@@ -69,6 +69,7 @@ p { margin: 0 0 10px; }
 .good { color: var(--good); }
 .bad { color: var(--bad); }
 .warn { color: var(--warn); }
+.warn { color: var(--warn); }
 
 /* Layout */
 .shell { display: flex; min-height: 100%; }

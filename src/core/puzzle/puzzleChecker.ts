@@ -11,6 +11,8 @@ export interface Puzzle {
   moves: string[];
   rating: number;
   themes: string[];
+  /** Other first solver moves that also solve the puzzle (for one-move puzzles from the user's games). */
+  accept?: string[];
 }
 
 export type PuzzleStatus = 'playing' | 'solved' | 'failed';
@@ -59,6 +61,12 @@ export function submitMove(state: PuzzleState, uci: string, rules: GameRules): M
   const { moves } = state.puzzle;
   const expected = moves[state.ply];
   const isMate = rules.isCheckmate(played.fenAfter);
+
+  const alternative = state.ply === 1 && !!state.puzzle.accept?.includes(played.uci);
+  if (alternative) {
+    const history = [...state.history, played.uci];
+    return { kind: 'solved', state: { ...state, status: 'solved', fen: played.fenAfter, lastMove: played.uci, ply: moves.length, history } };
+  }
 
   if (played.uci !== expected && !isMate) {
     return {

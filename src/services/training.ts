@@ -134,6 +134,43 @@ export function createTraining(repos: Repos, now: () => number = Date.now) {
       return { grade, progress, card: updated };
     },
 
+    /** The most overdue puzzle from the user's own games, with its game; null when none is due. */
+    async nextPersonalPuzzle(exclude?: string) {
+      const t = now();
+      const due = (await repos.srs.byKind('personalPuzzle')).filter((c) => c.srs.due <= t).sort((a, b) => a.srs.due - b.srs.due);
+      for (const card of due) {
+        if (card.refId === exclude && due.length > 1) continue;
+        const puzzle = await repos.puzzles.get(card.refId);
+        if (!puzzle) continue;
+        const gameRec = puzzle.origin ? await repos.games.get(puzzle.origin.gameId) : undefined;
+        return { card, puzzle, game: gameRec, dueCount: due.length };
+      }
+      return null;
+    },
+
+    /** Grade a personal puzzle: failed → Again, solved with a hint → Hard, solved → Good. */
+    async reviewPersonalPuzzle(card: SrsCard, outcome: 'solved' | 'hint' | 'failed', elapsedMs: number) {
+      const t = now();
+      const grade: Grade = outcome === 'failed' ? 'again' : outcome === 'hint' ? 'hard' : 'good';
+      const updated: SrsCard = { ...card, srs: scheduler.review(card.srs, grade, t) };
+      await repos.srs.put([updated]);
+      await repos.srs.logReview(card.id, grade, elapsedMs, t);
+      const rating = (await repos.ratings.get(GLOBAL))?.rating ?? 0;
+      await repos.puzzles.recordAttempt({
+        puzzleId: card.refId,
+        ts: t,
+        solved: outcome !== 'failed',
+        timeMs: elapsedMs,
+        mode: 'review',
+        ratingBefore: rating,
+        ratingAfter: rating,
+      });
+      const day = dateKey(t);
+      await repos.activity.countReview(day);
+      await repos.activity.addMinutes(day, 'myGames', Math.min(elapsedMs, 5 * 60_000) / 60_000);
+      return { grade, card: updated };
+    },
+
     async logMinutes(type: ContentTypeId, minutes: number) {
       if (minutes > 0) await repos.activity.addMinutes(dateKey(now()), type, minutes);
     },
@@ -168,6 +205,7 @@ export function createTraining(repos: Repos, now: () => number = Date.now) {
         repertoireCards: (await repos.srs.byKind('repMove')).length,
         studiedConcepts: await repos.concepts.studied(),
         masteredEndgames: (await repos.endgames.all()).filter((p) => p.mastered).map((p) => p.endgameId),
+        importedGames: (await repos.games.list()).length,
         dueEndgames: [...new Set((await repos.srs.byKind('endgame')).filter((c) => c.srs.due <= t).flatMap((c) => (c.groupId ? [c.groupId] : [])))],
         completionLastWeek,
         now: t,

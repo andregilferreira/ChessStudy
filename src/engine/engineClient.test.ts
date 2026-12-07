@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createEngineClient, EngineCancelled, type WorkerLike } from './engineClient';
+import { createEngineClient, DEPTH_DEFAULT, EngineCancelled, timeForDepth, type WorkerLike } from './engineClient';
 
 /** A fake UCI engine: answers handshakes, and finishes a `go` when told to. */
 class FakeEngine implements WorkerLike {
@@ -95,5 +95,14 @@ describe('engine client', () => {
     vi.advanceTimersByTime(1001);
     expect(fake.terminated).toBe(true);
     expect(engine.running).toBe(false);
+  });
+});
+
+describe('timeForDepth', () => {
+  it('keeps the base time at the default depth and scales it per 4 plies', () => {
+    expect(timeForDepth(DEPTH_DEFAULT, 700)).toBe(700);
+    expect(timeForDepth(22, 700)).toBe(1400);
+    expect(timeForDepth(14, 700)).toBe(350);
+    expect(timeForDepth(99, 700)).toBe(1400);
   });
 });

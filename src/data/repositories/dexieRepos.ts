@@ -207,6 +207,29 @@ export function createDexieRepos(db: ChessStudyDB, now: () => number = Date.now)
         }),
     },
 
+    games: {
+      list: () => db.importedGames.orderBy('importedAt').reverse().toArray(),
+      get: (id) => db.importedGames.get(id),
+      async save(game, puzzles, cards) {
+        const t = now();
+        await db.transaction('rw', [db.importedGames, db.puzzles, db.srsCards], async () => {
+          await db.importedGames.put({ ...game, updatedAt: t });
+          await db.puzzles.bulkPut(puzzles);
+          await db.srsCards.bulkPut(cards.map((c) => ({ ...c, due: c.srs.due, updatedAt: t })));
+        });
+      },
+      async remove(id) {
+        await db.transaction('rw', [db.importedGames, db.puzzles, db.srsCards, db.puzzleAttempts], async () => {
+          const game = await db.importedGames.get(id);
+          const ids = game?.puzzleIds ?? [];
+          await db.importedGames.delete(id);
+          await db.puzzles.bulkDelete(ids);
+          await db.srsCards.where('groupId').equals(id).delete();
+          await db.puzzleAttempts.where('puzzleId').anyOf(ids).delete();
+        });
+      },
+    },
+
     settings: {
       get: async <T,>(key: string) => (await db.settings.get(key))?.value as T | undefined,
       async set(key, value) {

@@ -3,6 +3,7 @@ import type {
   ConceptProgress,
   DailyLog,
   EndgameProgress,
+  ImportedGame,
   PlanRecord,
   Profile,
   PuzzleAttempt,
@@ -18,7 +19,7 @@ import type {
 /**
  * IndexedDB schema. Only indexed fields are listed; records hold more.
  * Each later stage adds its stores in a new schema version
- * (v2: endgameProgress; importedGames, guessSessions, rushRuns to come).
+ * (v2: endgameProgress; v3: importedGames; guessSessions, rushRuns to come).
  */
 export class ChessStudyDB extends Dexie {
   profile!: EntityTable<Profile, 'id'>;
@@ -34,6 +35,7 @@ export class ChessStudyDB extends Dexie {
   concepts!: EntityTable<ConceptProgress, 'id'>;
   settings!: EntityTable<Setting, 'key'>;
   endgameProgress!: EntityTable<EndgameProgress, 'id'>;
+  importedGames!: EntityTable<ImportedGame, 'id'>;
 
   constructor(name = 'chess-study') {
     super(name);
@@ -52,5 +54,6 @@ export class ChessStudyDB extends Dexie {
       settings: 'key',
     });
     this.version(2).stores({ endgameProgress: 'id, endgameId' });
+    this.version(3).stores({ importedGames: 'id, importedAt' });
   }
 }

@@ -2,12 +2,20 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { db } from '../../data';
-import { repertoireService, repos, training } from '../../app/services';
+import { ENGINE_DEPTH_KEY, repertoireService, repos, training } from '../../app/services';
+import { clampDepth, DEPTH_DEFAULT, DEPTH_MAX, DEPTH_MIN } from '../../engine/engineClient';
 import { setTheme, currentTheme } from '../../app/theme';
 import { chessGame, levelForRating } from '../../content/chess';
 import type { Color } from '../../core/game/types';
 
 const MINUTES = [10, 15, 20, 30, 45, 60, 90];
+
+function strengthLabel(depth: number) {
+  if (depth <= 12) return 'Fast';
+  if (depth <= 16) return 'Balanced';
+  if (depth <= 19) return 'Strong';
+  return 'Maximum';
+}
 
 export default function Onboarding() {
   const navigate = useNavigate();
@@ -21,6 +29,7 @@ export default function Onboarding() {
   const [busy, setBusy] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const [depth, setDepth] = useState(DEPTH_DEFAULT);
 
   useEffect(() => {
     if (profile === undefined || loaded) return;
@@ -33,6 +42,10 @@ export default function Onboarding() {
     }
     setLoaded(true);
   }, [profile, loaded]);
+
+  useEffect(() => {
+    repos.settings.get<number>(ENGINE_DEPTH_KEY).then((d) => d !== undefined && setDepth(clampDepth(d)));
+  }, []);
 
   if (profile === undefined) return null;
   const level = levelForRating(current);
@@ -54,6 +67,7 @@ export default function Onboarding() {
         variant: chessGame.id,
         notifyAt: prev?.notifyAt,
       });
+      await repos.settings.set(ENGINE_DEPTH_KEY, clampDepth(depth));
       // Add the chosen starter repertoires that the user doesn't have yet.
       const existing = new Set((await repos.repertoires.list()).map((r) => r.sourceOpeningId));
       for (const id of saved.preferredOpenings) {
@@ -143,6 +157,20 @@ export default function Onboarding() {
         </div>
         <p className="muted small">★ suits your level.</p>
       </div>
+
+      {profile && (
+        <div className="card stack">
+          <h2>Engine strength</h2>
+          <label className="field">
+            Search depth: {depth} ({strengthLabel(depth)})
+            <input type="range" min={DEPTH_MIN} max={DEPTH_MAX} step={1} value={depth} onChange={(e) => setDepth(Number(e.target.value))} />
+            <span className="muted small">
+              How deep Stockfish looks when it defends endgames and gives hints. Higher is more accurate but slower; each 4 steps doubles its thinking time.
+              Default {DEPTH_DEFAULT}.
+            </span>
+          </label>
+        </div>
+      )}
 
       <div className="row between">
         <button className="primary" type="submit" disabled={busy || !loaded}>

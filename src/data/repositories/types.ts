@@ -5,6 +5,7 @@ import type {
   CardKind,
   DailyLog,
   EndgameProgress,
+  ImportedGame,
   PlanRecord,
   Profile,
   PuzzleAttempt,
@@ -92,6 +93,16 @@ export interface EndgameRepo {
   record(endgameId: string, success: boolean, moves: number, ts: number, masteryStreak: number): Promise<EndgameProgress>;
 }
 
+export interface GameRepo {
+  /** Newest first. */
+  list(): Promise<ImportedGame[]>;
+  get(id: string): Promise<ImportedGame | undefined>;
+  /** Store a reviewed game with its puzzles and their SRS cards, in one transaction. */
+  save(game: Omit<ImportedGame, 'updatedAt'>, puzzles: PuzzleRecord[], cards: SrsCard[]): Promise<void>;
+  /** Delete a game, its puzzles, their cards and attempts. */
+  remove(id: string): Promise<void>;
+}
+
 export interface SettingsRepo {
   get<T>(key: string): Promise<T | undefined>;
   set<T>(key: string, value: T): Promise<void>;
@@ -108,4 +119,5 @@ export interface Repos {
   concepts: ConceptRepo;
   settings: SettingsRepo;
   endgames: EndgameRepo;
+  games: GameRepo;
 }

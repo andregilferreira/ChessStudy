@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { engine, training } from '../../app/services';
+import { ENGINE_DEPTH_KEY, engine, repos, training } from '../../app/services';
 import { chessGame } from '../../content/chess';
 import { describeEnd, playEngine, playUser, startSession, withHint, type EndgameSession } from '../../core/endgame/endgameSession';
 import { chessRules as rules } from '../../core/game/chessRules';
-import { EngineCancelled } from '../../engine/engineClient';
+import { DEPTH_DEFAULT, EngineCancelled, timeForDepth } from '../../engine/engineClient';
 import { formatScore, toPawns } from '../../engine/uci';
 import { Board, type Arrow } from '../../ui/Board';
 import { goalLabel } from './EndgamesPage';
 
-/** Engine thinking time per reply; short so the drill stays snappy. */
+/** Engine thinking time per reply at the default depth; scaled by the depth setting. */
 const REPLY_MS = 700;
 const HINT_MS = 1500;
 
@@ -30,6 +30,13 @@ export default function EndgameDrill() {
   const [error, setError] = useState('');
   const [result, setResult] = useState<Result | null>(null);
   const startedAt = useRef(Date.now());
+  const depth = useRef(DEPTH_DEFAULT);
+
+  useEffect(() => {
+    repos.settings.get<number>(ENGINE_DEPTH_KEY).then((d) => {
+      if (d !== undefined) depth.current = d;
+    });
+  }, []);
 
   const start = useCallback(
     (i: number) => {
@@ -64,7 +71,7 @@ export default function EndgameDrill() {
     setBusy('reply');
     const minDelay = new Promise((r) => setTimeout(r, 250));
     engine
-      .analyse(s.fen, { movetimeMs: REPLY_MS })
+      .analyse(s.fen, { movetimeMs: timeForDepth(depth.current, REPLY_MS) })
       .then(async (a) => {
         await minDelay;
         if (!live) return;
@@ -104,7 +111,7 @@ export default function EndgameDrill() {
     if (!s || s.status !== 'userTurn' || busy) return;
     setBusy('hint');
     try {
-      const a = await engine.analyse(s.fen, { movetimeMs: HINT_MS });
+      const a = await engine.analyse(s.fen, { movetimeMs: timeForDepth(depth.current, HINT_MS) });
       if (a.bestMove) {
         setArrows([{ from: a.bestMove.slice(0, 2), to: a.bestMove.slice(2, 4), color: 'green' }]);
         setS((cur) => (cur && cur.fen === s.fen ? withHint(cur) : cur));

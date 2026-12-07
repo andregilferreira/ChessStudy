@@ -23,6 +23,8 @@ export interface PlanInput {
   masteredEndgames?: string[];
   /** Endgame ids with a position due for review. */
   dueEndgames?: string[];
+  /** Games the user has imported. */
+  importedGames?: number;
   /** Share of last week's planned tasks completed (null = no previous plan). */
   completionLastWeek: number | null;
   now: number;
@@ -241,6 +243,19 @@ export function generateWeeklyPlan(input: PlanInput): WeeklyPlan {
           minutes: per,
           focusIds: [eg],
           route: `${route('endgames')}/${eg}`,
+        };
+      } else if (a.type === 'myGames') {
+        task = {
+          id: `${day.date}:myGames:${s}`,
+          type: 'myGames',
+          title: (input.importedGames ?? 0) > 0 ? 'Review your own games' : 'Import a game you played',
+          detail:
+            (input.importedGames ?? 0) > 0
+              ? 'Replay the mistakes that are due, then import your latest game.'
+              : 'Paste a recent game; Stockfish finds your mistakes and turns them into puzzles.',
+          minutes: per,
+          focusIds: [],
+          route: route('myGames'),
         };
       } else {
         const item = items.find((i) => i.type === a.type);

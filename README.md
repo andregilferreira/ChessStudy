@@ -13,7 +13,9 @@
 
   <img src="docs/screenshots/endgame.png" alt="Lucena position drill against Stockfish" width="600">
 
-- **Spaced repetition (FSRS)** for every puzzle, line and endgame.
+- **Review your own games:** paste a PGN and Stockfish marks your inaccuracies, mistakes and blunders, with a winning-chances graph. Each mistake and blunder becomes a puzzle you review until you find the better move.
+- **Engine strength setting:** trade analysis speed for depth.
+- **Spaced repetition (FSRS)** for every puzzle, line, endgame and personal mistake.
 - **Dashboard** with progress and what's due.
 - **Works offline:** installable PWA, with all data stored locally in IndexedDB.
 
@@ -36,7 +38,7 @@ npm run typecheck
 ```
 
 ## Roadmap
-- Import your own games from Lichess / Chess.com, turning your blunders into puzzles
+- Import games straight from a Lichess / Chess.com account
 - Guess-the-move, visualisation training, Puzzle Rush
 
 ## What I learned

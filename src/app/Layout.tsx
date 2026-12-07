@@ -11,6 +11,7 @@ const NAV = [
   { to: '/tactics', label: 'Tactics', icon: 'tactics' },
   { to: '/openings', label: 'Openings', icon: 'openings' },
   { to: '/endgames', label: 'Endgames', icon: 'endgames' },
+  { to: '/games', label: 'My games', icon: 'games' },
   { to: '/strategy', label: 'Strategy', icon: 'strategy' },
 ];
 

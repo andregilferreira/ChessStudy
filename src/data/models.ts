@@ -1,5 +1,6 @@
 import type { ContentTypeId } from '../content/schema';
 import type { Color } from '../core/game/types';
+import type { MoveReview } from '../core/analysis/gameReview';
 import type { RepNode } from '../core/openings/repertoire';
 import type { WeeklyPlan } from '../core/plan/types';
 import type { SrsState } from '../core/srs/types';
@@ -79,6 +80,10 @@ export interface PuzzleRecord {
   source: 'lichess' | 'personal';
   /** Shard the puzzle came from (core/fork/800-1200). */
   shard?: string;
+  /** Other first moves that also solve it (personal puzzles). */
+  accept?: string[];
+  /** Where a personal puzzle came from. */
+  origin?: { gameId: string; ply: number; played: string; kind: 'mistake' | 'blunder' };
 }
 
 export interface PuzzleAttempt extends SyncMeta {
@@ -119,6 +124,26 @@ export interface EndgameProgress extends SyncMeta {
   /** Fewest moves in a successful attempt. */
   bestMoves?: number;
   lastTs?: number;
+}
+
+/** A game the user pasted in, with the engine review of their moves. */
+export interface ImportedGame extends SyncMeta {
+  pgn: string;
+  white: string;
+  black: string;
+  result: string;
+  date?: string;
+  opening?: string;
+  userColor: Color;
+  startFen: string;
+  moves: { san: string; uci: string }[];
+  /** White's winning chances (0–100) at each position; index 0 = start. */
+  whiteWin: number[];
+  /** Reviews of the user's moves. */
+  reviews: MoveReview[];
+  /** Ids of the puzzles made from the user's mistakes. */
+  puzzleIds: string[];
+  importedAt: number;
 }
 
 export interface Setting {
