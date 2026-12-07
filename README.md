@@ -4,7 +4,7 @@
 
 ![Weekly study plan](docs/screenshots/plan.png)
 
-<!-- If hosted on GitHub Pages: **[Try it →](https://andregilferreira.github.io/ChessStudy/)** -->
+**[Try it live →](https://andregilferreira.github.io/ChessStudy/)**
 
 ## Features
 - **Onboarding and daily plan** based on your level and the content types you choose.
@@ -40,7 +40,9 @@ npm run typecheck
 - Guess-the-move, visualisation training, Puzzle Rush
 
 ## What I learned
-<!-- 2–3 sentences in your own words. -->
+- **Spaced repetition (FSRS):** reviewing a position just before you would forget it beats drilling the same thing every day, and it turned the app from a puzzle collection into a study plan.
+- **Heavy work in the browser:** Stockfish runs as WebAssembly in a Web Worker, and all progress lives in IndexedDB, so the app works offline with no server.
+- **Building in stages:** I agreed a plan first, then shipped one feature at a time with tests at every step (100+ tests), which kept a growing app from breaking.
 
 ## License
 The app's code is MIT-licensed (see `LICENSE`). Stockfish, bundled in `public/engine/`, is GPLv3 (see `public/engine/COPYING.txt`). Puzzles come from the Lichess puzzle database (CC0).

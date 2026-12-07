@@ -4,6 +4,8 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { visualizer } from 'rollup-plugin-visualizer';
 
 export default defineConfig(({ mode }) => ({
+  // GitHub Pages serves the app from /ChessStudy/; the deploy workflow sets BASE_PATH.
+  base: process.env.BASE_PATH ?? '/',
   plugins: [
     react(),
     VitePWA({
@@ -15,7 +17,7 @@ export default defineConfig(({ mode }) => ({
         theme_color: '#1b1d22',
         background_color: '#1b1d22',
         display: 'standalone',
-        icons: [{ src: '/icon.svg', sizes: 'any', type: 'image/svg+xml' }],
+        icons: [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml' }],
       },
       workbox: {
         // Puzzle shards and engine files are cached at runtime, not precached.
@@ -23,7 +25,7 @@ export default defineConfig(({ mode }) => ({
         globIgnores: ['**/puzzles/**', '**/engine/**'],
         runtimeCaching: [
           {
-            urlPattern: ({ url }) => url.pathname.startsWith('/puzzles/'),
+            urlPattern: ({ url }) => url.pathname.includes('/puzzles/'),
             handler: 'CacheFirst',
             options: { cacheName: 'puzzle-shards' },
           },

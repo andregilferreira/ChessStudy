@@ -71,7 +71,7 @@ export default function Onboarding() {
   async function resetAll() {
     await db.delete();
     localStorage.removeItem('cs-theme');
-    location.href = '/';
+    location.href = import.meta.env.BASE_URL;
   }
 
   return (
