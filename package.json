@@ -1,0 +1,41 @@
+{
+  "name": "chess-study",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "puzzles": "node scripts/build-puzzles.ts",
+    "check-endgames": "node scripts/check-endgames.ts",
+    "engine:copy": "node -e \"for (const f of ['stockfish-19-lite-single.js','stockfish-19-lite-single.wasm']) require('fs').copyFileSync('node_modules/stockfish/bin/'+f, 'public/engine/'+f)\""
+  },
+  "dependencies": {
+    "chess.js": "^1.4.0",
+    "chessground": "^9.2.1",
+    "dexie": "^4.4.7",
+    "dexie-react-hooks": "^4.4.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.30.6",
+    "ts-fsrs": "^6.0.1",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^6.3.1",
+    "fake-indexeddb": "^6.2.8",
+    "rollup-plugin-visualizer": "^7.3.0",
+    "stockfish": "^19.0.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
+  }
+}

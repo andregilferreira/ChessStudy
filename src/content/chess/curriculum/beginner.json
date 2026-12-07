@@ -1,0 +1,11 @@
+{
+  "levelId": "beginner",
+  "items": [
+    { "id": "b-mates", "type": "tactics", "title": "Basic mates in one and two", "weight": 3, "targets": { "themeIds": ["mateIn1", "mateIn2", "backRankMate"] }, "mastery": { "kind": "themeRating", "threshold": 900 } },
+    { "id": "b-material", "type": "tactics", "title": "Win loose material", "weight": 3, "targets": { "themeIds": ["hangingPiece", "fork", "pin"] }, "mastery": { "kind": "themeRating", "threshold": 900 } },
+    { "id": "b-openings", "type": "openings", "title": "A first opening for each colour", "weight": 1.5, "targets": { "openingIds": ["italian", "scandinavian", "qgd-simple"] }, "mastery": { "kind": "srsRetention", "threshold": 0.8 } },
+    { "id": "b-endgames", "type": "endgames", "title": "Checkmate with queen and rook", "weight": 1.5, "targets": { "endgameIds": ["kqk", "krk", "kpk-rule-of-square"] }, "mastery": { "kind": "endgameConverted", "threshold": 3 } },
+    { "id": "b-principles", "type": "strategy", "title": "Opening principles and safety", "weight": 1, "targets": { "conceptIds": ["piece-values", "develop", "center", "castle-early", "blunder-check"] }, "mastery": { "kind": "lessonDone", "threshold": 1 } },
+    { "id": "b-coords", "type": "visualization", "title": "Learn the board coordinates", "weight": 1, "targets": {}, "mastery": { "kind": "lessonDone", "threshold": 1 } }
+  ]
+}

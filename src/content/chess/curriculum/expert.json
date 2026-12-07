@@ -1,0 +1,12 @@
+{
+  "levelId": "expert",
+  "items": [
+    { "id": "e-deep", "type": "tactics", "title": "Deep calculation", "weight": 3, "targets": { "themeIds": ["quietMove", "defensiveMove", "zugzwang", "interference", "xRayAttack", "clearance"] }, "mastery": { "kind": "themeRating", "threshold": 2300 } },
+    { "id": "e-mates", "type": "tactics", "title": "Long mating combinations", "weight": 1.5, "targets": { "themeIds": ["mateIn4", "mateIn5", "intermezzo"] }, "mastery": { "kind": "themeRating", "threshold": 2300 } },
+    { "id": "e-openings", "type": "openings", "title": "Maintain a professional repertoire", "weight": 2.5, "targets": { "openingIds": ["ruy-lopez", "queens-gambit", "sicilian-najdorf", "kings-indian", "slav"] }, "mastery": { "kind": "srsRetention", "threshold": 0.9 } },
+    { "id": "e-endgames", "type": "endgames", "title": "Precise technique", "weight": 2, "targets": { "endgameIds": ["vancura", "triangulation", "bishop-knight-mate", "philidor"] }, "mastery": { "kind": "endgameConverted", "threshold": 3 } },
+    { "id": "e-strategy", "type": "strategy", "title": "Dynamics and prophylaxis", "weight": 1.5, "targets": { "conceptIds": ["dynamic-vs-static", "opposite-bishops", "deep-prophylaxis", "endgame-transition", "candidate-moves"] }, "mastery": { "kind": "lessonDone", "threshold": 1 } },
+    { "id": "e-guess", "type": "guess", "title": "Guess the move in classic games", "weight": 1, "targets": {}, "mastery": { "kind": "lessonDone", "threshold": 1 } },
+    { "id": "e-games", "type": "myGames", "title": "Review your own games", "weight": 1, "targets": {}, "mastery": { "kind": "lessonDone", "threshold": 1 } }
+  ]
+}

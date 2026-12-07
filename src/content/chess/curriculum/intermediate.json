@@ -1,0 +1,12 @@
+{
+  "levelId": "intermediate",
+  "items": [
+    { "id": "i-combos", "type": "tactics", "title": "Combinations", "weight": 3.5, "targets": { "themeIds": ["deflection", "attraction", "sacrifice", "clearance", "xRayAttack", "discoveredAttack"] }, "mastery": { "kind": "themeRating", "threshold": 1700 } },
+    { "id": "i-attack", "type": "tactics", "title": "Attacking the king", "weight": 2, "targets": { "themeIds": ["mateIn3", "kingsideAttack", "intermezzo", "skewer"] }, "mastery": { "kind": "themeRating", "threshold": 1700 } },
+    { "id": "i-openings", "type": "openings", "title": "Full repertoire with main sidelines", "weight": 2.5, "targets": { "openingIds": ["ruy-lopez", "queens-gambit", "caro-kann", "qgd", "slav"] }, "mastery": { "kind": "srsRetention", "threshold": 0.85 } },
+    { "id": "i-endgames", "type": "endgames", "title": "Essential rook endings", "weight": 2, "targets": { "endgameIds": ["lucena", "philidor", "kpk-key-squares", "rook-vs-pawn"] }, "mastery": { "kind": "endgameConverted", "threshold": 3 } },
+    { "id": "i-plans", "type": "strategy", "title": "Plans from the pawn structure", "weight": 1.5, "targets": { "conceptIds": ["pawn-breaks", "minority-attack", "good-bad-bishop", "prophylaxis", "two-weaknesses"] }, "mastery": { "kind": "lessonDone", "threshold": 1 } },
+    { "id": "i-guess", "type": "guess", "title": "Guess the move in classic games", "weight": 1, "targets": {}, "mastery": { "kind": "lessonDone", "threshold": 1 } },
+    { "id": "i-games", "type": "myGames", "title": "Review your own games", "weight": 1, "targets": {}, "mastery": { "kind": "lessonDone", "threshold": 1 } }
+  ]
+}

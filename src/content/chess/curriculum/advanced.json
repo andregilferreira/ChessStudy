@@ -1,0 +1,12 @@
+{
+  "levelId": "advanced",
+  "items": [
+    { "id": "a-quiet", "type": "tactics", "title": "Quiet and defensive resources", "weight": 3, "targets": { "themeIds": ["quietMove", "defensiveMove", "intermezzo", "interference", "zugzwang"] }, "mastery": { "kind": "themeRating", "threshold": 2000 } },
+    { "id": "a-attack", "type": "tactics", "title": "Long forcing attacks", "weight": 2, "targets": { "themeIds": ["mateIn3", "mateIn4", "capturingDefender", "exposedKing", "advancedPawn"] }, "mastery": { "kind": "themeRating", "threshold": 2000 } },
+    { "id": "a-openings", "type": "openings", "title": "Deepen the repertoire", "weight": 2.5, "targets": { "openingIds": ["ruy-lopez", "queens-gambit", "kings-indian", "sicilian-najdorf"] }, "mastery": { "kind": "srsRetention", "threshold": 0.9 } },
+    { "id": "a-endgames", "type": "endgames", "title": "Theoretical endgames", "weight": 2, "targets": { "endgameIds": ["lucena", "philidor", "vancura", "triangulation"] }, "mastery": { "kind": "endgameConverted", "threshold": 3 } },
+    { "id": "a-strategy", "type": "strategy", "title": "Imbalances and conversion", "weight": 1.5, "targets": { "conceptIds": ["imbalances", "exchange-sac", "space", "iqp", "convert-advantage"] }, "mastery": { "kind": "lessonDone", "threshold": 1 } },
+    { "id": "a-calc", "type": "visualization", "title": "Calculation without moving pieces", "weight": 1, "targets": {}, "mastery": { "kind": "lessonDone", "threshold": 1 } },
+    { "id": "a-games", "type": "myGames", "title": "Review your own games", "weight": 1, "targets": {}, "mastery": { "kind": "lessonDone", "threshold": 1 } }
+  ]
+}
