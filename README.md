@@ -2,7 +2,7 @@
 
 **A chess trainer that plans your study for you.** It builds a daily plan from tactics, openings and endgames, and uses spaced repetition so you review each position just before you'd forget it. Endgames are played out against Stockfish, running in the browser.
 
-![ChessStudy dashboard](docs/screenshots/dashboard.png)
+![Weekly study plan](docs/screenshots/plan.png)
 
 <!-- If hosted on GitHub Pages: **[Try it →](https://andregilferreira.github.io/ChessStudy/)** -->
 
@@ -10,6 +10,9 @@
 - **Onboarding and daily plan** based on your level and the content types you choose.
 - **Tactics** puzzles and **opening** repertoire training.
 - **Endgames vs Stockfish:** 11 key endgames. A position counts as mastered after 3 wins in a row.
+
+  <img src="docs/screenshots/endgame.png" alt="Lucena position drill against Stockfish" width="600">
+
 - **Spaced repetition (FSRS)** for every puzzle, line and endgame.
 - **Dashboard** with progress and what's due.
 - **Works offline:** installable PWA, with all data stored locally in IndexedDB.
