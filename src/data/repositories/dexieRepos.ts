@@ -218,6 +218,14 @@ export function createDexieRepos(db: ChessStudyDB, now: () => number = Date.now)
           await db.srsCards.bulkPut(cards.map((c) => ({ ...c, due: c.srs.due, updatedAt: t })));
         });
       },
+      async updateReview(id, ply, patch) {
+        await db.transaction('rw', db.importedGames, async () => {
+          const g = await db.importedGames.get(id);
+          if (!g) return;
+          const reviews = g.reviews.map((r) => (r.ply === ply ? { ...r, ...patch } : r));
+          await db.importedGames.put({ ...g, reviews, updatedAt: now() });
+        });
+      },
       async remove(id) {
         await db.transaction('rw', [db.importedGames, db.puzzles, db.srsCards, db.puzzleAttempts], async () => {
           const game = await db.importedGames.get(id);

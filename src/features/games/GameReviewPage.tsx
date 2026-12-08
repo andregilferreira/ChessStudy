@@ -6,6 +6,7 @@ import type { MoveKind, MoveReview } from '../../core/analysis/gameReview';
 import { chessRules as rules } from '../../core/game/chessRules';
 import { Board, type Arrow } from '../../ui/Board';
 import { countKinds } from './GamesPage';
+import { MoveExplanation } from './MoveExplanation';
 
 const GLYPH: Partial<Record<MoveKind, string>> = { inaccuracy: '?!', mistake: '?', blunder: '??' };
 const KIND_CLASS: Partial<Record<MoveKind, string>> = { inaccuracy: 'warn', mistake: 'bad', blunder: 'bad' };
@@ -57,13 +58,17 @@ export default function GameReviewPage() {
   const review = reviewAt.get(lastPly);
   // "Show best" goes back to the position before the move and draws both moves.
   const boardFen = showBest && review ? fens[lastPly] : fens[cursor];
+  // Board: the move played (red), the best move (green) and, after the move played, the opponent's punishing reply (yellow).
+  const reply = review?.explanation?.refutationUci;
   const arrows: Arrow[] =
     showBest && review?.best
       ? [
           { from: review.uci.slice(0, 2), to: review.uci.slice(2, 4), color: 'red' },
           { from: review.best.slice(0, 2), to: review.best.slice(2, 4), color: 'green' },
         ]
-      : [];
+      : review?.best && reply
+        ? [{ from: reply.slice(0, 2), to: reply.slice(2, 4), color: 'yellow' }]
+        : [];
   const opponent = game.userColor === 'white' ? game.black : game.white;
   const bad = game.reviews.filter((r) => r.kind === 'mistake' || r.kind === 'blunder' || r.kind === 'inaccuracy');
   const moveNo = (ply: number) => {
@@ -156,6 +161,7 @@ export default function GameReviewPage() {
                     </button>
                   </div>
                 )}
+                {review.kind !== 'best' && review.kind !== 'good' && <MoveExplanation gameId={game.id} review={review} />}
               </>
             ) : (
               <p className="small">

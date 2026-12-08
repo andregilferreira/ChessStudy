@@ -1,4 +1,5 @@
 import type { Color, GameRules } from '../game/types';
+import type { Explanation } from './explain';
 
 /**
  * Game review: classify the user's moves from engine evaluations and turn
@@ -11,6 +12,8 @@ export type Eval = { cp: number } | { mate: number };
 export interface Candidate {
   uci: string;
   eval: Eval;
+  /** The engine's line starting with this move (UCI), when kept. */
+  pv?: string[];
 }
 
 /** Evaluation of one position of the game (index 0 = start position). */
@@ -35,6 +38,8 @@ export interface MoveReview {
   /** The engine's best move, when it differs from the move played. */
   best?: string;
   bestSan?: string;
+  /** Why the move was bad and why the best move is better (inaccuracies, mistakes and blunders). */
+  explanation?: Explanation;
 }
 
 /** Drops in winning chances (percentage points) for each class, as on Lichess. */

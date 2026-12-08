@@ -148,6 +148,9 @@ label.field .muted { font-weight: 400; }
 .banner { padding: 10px 14px; border-radius: 8px; background: var(--surface-2); border-left: 3px solid var(--accent); }
 .banner.bad { border-left-color: var(--bad); color: var(--text); }
 .banner.good { border-left-color: var(--good); color: var(--text); }
+.explain { gap: 10px; }
+.explain-title { font-size: 14px; margin: 0 0 4px; }
+.explain-list { margin: 0; padding-left: 18px; display: grid; gap: 3px; }
 table { width: 100%; border-collapse: collapse; }
 td, th { padding: 6px 4px; text-align: left; border-bottom: 1px solid var(--border); }
 th { color: var(--muted); font-weight: 500; font-size: 0.85rem; }

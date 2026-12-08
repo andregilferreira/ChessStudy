@@ -6,6 +6,7 @@ import { chessRules as rules } from '../../core/game/chessRules';
 import { hint, solverColor, startPuzzle, submitMove, type PuzzleState } from '../../core/puzzle/puzzleChecker';
 import type { ImportedGame, PuzzleRecord, SrsCard } from '../../data/models';
 import { Board, type Arrow } from '../../ui/Board';
+import { MoveExplanation } from './MoveExplanation';
 
 type Phase = 'loading' | 'intro' | 'playing' | 'solved' | 'failed' | 'empty';
 
@@ -195,9 +196,10 @@ export default function MistakeReview() {
                     : 'The green arrow shows the best move. This one comes back soon.'}
                 </div>
               </div>
-              {review && review.bestSan && (
-                <p className="small">
-                  Best was <strong>{review.bestSan}</strong>. Your {playedSan ?? 'move'} took your winning chances from {Math.round(review.before)}% to {Math.round(review.after)}%.
+              {review && g && <MoveExplanation gameId={g.id} review={review} />}
+              {review && (
+                <p className="small muted">
+                  Winning chances: {Math.round(review.before)}% before your move, {Math.round(review.after)}% after it.
                 </p>
               )}
               <div className="row">

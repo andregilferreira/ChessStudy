@@ -1,6 +1,7 @@
 import type { ContentTypeId } from '../../content/schema';
 import type { Glicko } from '../../core/rating/glicko2';
 import type { Grade, SrsState } from '../../core/srs/types';
+import type { MoveReview } from '../../core/analysis/gameReview';
 import type {
   CardKind,
   DailyLog,
@@ -101,6 +102,8 @@ export interface GameRepo {
   save(game: Omit<ImportedGame, 'updatedAt'>, puzzles: PuzzleRecord[], cards: SrsCard[]): Promise<void>;
   /** Delete a game, its puzzles, their cards and attempts. */
   remove(id: string): Promise<void>;
+  /** Patch the review of one move, leaving the game's puzzles and cards alone. */
+  updateReview(id: string, ply: number, patch: Partial<MoveReview>): Promise<void>;
 }
 
 export interface SettingsRepo {

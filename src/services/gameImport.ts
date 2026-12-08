@@ -6,7 +6,10 @@ import {
   whiteCurve,
   type Eval,
   type PositionEval,
+  type Candidate,
+  type MoveReview,
 } from '../core/analysis/gameReview';
+import { explainMove, type Explanation } from '../core/analysis/explain';
 import type { Color, GameRules } from '../core/game/types';
 import { parsePgn, resolveGame, type PgnGame } from '../core/pgn/pgn';
 import type { Scheduler } from '../core/srs/types';
@@ -16,6 +19,13 @@ import type { Analysis, AnalyseOptions } from '../engine/engineClient';
 
 /** Candidate moves looked at in the user's positions, so near-equal alternatives also solve the puzzles. */
 const USER_MULTIPV = 3;
+/** Engine plies kept per candidate line, for the explanations. */
+const PV_KEEP = 8;
+/** Engine time per position when explaining a move of a game imported before explanations existed. */
+const EXPLAIN_MS = 1000;
+
+const flip = (e: Eval): Eval => ('mate' in e ? { mate: -e.mate } : { cp: -e.cp });
+const needsExplaining = (r: MoveReview) => !!r.best && (r.kind === 'inaccuracy' || r.kind === 'mistake' || r.kind === 'blunder');
 
 export interface ParsedGame {
   headers: Record<string, string>;
@@ -56,7 +66,7 @@ export function createGameImport({ repos, rules, scheduler, analyse, now = Date.
       else {
         const userToMove = rules.turn(fen) === user && i < game.moves.length;
         const a = await analyse(fen, { movetimeMs, multipv: userToMove ? USER_MULTIPV : 1 });
-        const candidates = a.lines.filter((l) => l.pv.length > 0).map((l) => ({ uci: l.pv[0], eval: l.score as Eval }));
+        const candidates: Candidate[] = a.lines.filter((l) => l.pv.length > 0).map((l) => ({ uci: l.pv[0], eval: l.score as Eval, pv: l.pv.slice(0, PV_KEEP) }));
         if (!candidates.length && a.bestMove && a.score) candidates.push({ uci: a.bestMove, eval: a.score });
         out.push({ eval: candidates[0]?.eval ?? a.score ?? { cp: 0 }, candidates });
       }
@@ -66,6 +76,37 @@ export function createGameImport({ repos, rules, scheduler, analyse, now = Date.
   }
 
   return {
+    /**
+     * The explanation of one reviewed move. Games imported before explanations existed have none:
+     * the engine looks at the positions after the best move and after the move played, and the result is saved.
+     */
+    async explain(gameId: string, ply: number): Promise<Explanation | null> {
+      const g = await repos.games.get(gameId);
+      const r = g?.reviews.find((x) => x.ply === ply);
+      if (!g || !r || !needsExplaining(r)) return null;
+      if (r.explanation) return r.explanation;
+      let fen = g.startFen;
+      for (const m of g.moves.slice(0, ply)) fen = rules.play(fen, m.uci)?.fenAfter ?? fen;
+      const afterBest = rules.play(fen, r.best!);
+      const afterPlayed = rules.play(fen, r.uci);
+      if (!afterBest || !afterPlayed) return null;
+      const line = async (f: string) => (rules.isGameOver(f) ? null : analyse(f, { movetimeMs: EXPLAIN_MS, multipv: 1 }));
+      const a1 = await line(afterBest.fenAfter);
+      const a2 = await line(afterPlayed.fenAfter);
+      const explanation = explainMove({
+        fenBefore: fen,
+        played: r.uci,
+        bestPv: [r.best!, ...(a1?.pv ?? []).slice(0, PV_KEEP - 1)],
+        refutationPv: (a2?.pv ?? []).slice(0, PV_KEEP),
+        before: r.before,
+        after: r.after,
+        bestEval: a1?.score ? flip(a1.score as Eval) : rules.isCheckmate(afterBest.fenAfter) ? { mate: 1 } : undefined,
+        afterEval: (a2?.score as Eval | null) ?? undefined,
+      });
+      await repos.games.updateReview(gameId, ply, { explanation });
+      return explanation;
+    },
+
     /** The stored game with the same moves and colour, if it was imported before. */
     async existing(game: ParsedGame, user: Color) {
       return repos.games.get(gameId(game.startFen, game.moves.map((m) => m.san), user));
@@ -80,6 +121,21 @@ export function createGameImport({ repos, rules, scheduler, analyse, now = Date.
     ): Promise<ImportedGame> {
       const positions = await evaluate(game, user, opts.movetimeMs, opts.onProgress);
       const reviews = reviewMoves(game.moves, positions, user, rules);
+      for (const r of reviews) {
+        if (!needsExplaining(r)) continue;
+        const best = positions[r.ply].candidates[0];
+        const reply = positions[r.ply + 1];
+        r.explanation = explainMove({
+          fenBefore: game.moves[r.ply].fenBefore,
+          played: r.uci,
+          bestPv: best?.pv ?? [r.best!],
+          refutationPv: reply.candidates[0]?.pv ?? [],
+          before: r.before,
+          after: r.after,
+          bestEval: positions[r.ply].eval,
+          afterEval: reply.eval,
+        });
+      }
       const id = gameId(game.startFen, game.moves.map((m) => m.san), user);
       const t = now();
       const rating = (await repos.profile.get())?.currentRating ?? 1200;

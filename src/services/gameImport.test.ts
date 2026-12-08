@@ -77,6 +77,11 @@ describe('importGame', () => {
     const bc4 = game.reviews.find((r) => r.ply === 4)!;
     expect(bc4.kind).toBe('blunder');
     expect(bc4.bestSan).toBe('Nf3');
+    // Explained at import from the engine lines; good moves get no explanation.
+    expect(bc4.explanation?.whyBad.length).toBeGreaterThan(0);
+    expect(bc4.explanation?.whyBest[0]).toMatch(/^Nf3 /);
+    expect(bc4.explanation?.bestLine).toMatch(/^3\. Nf3/);
+    expect(game.reviews.find((r) => r.ply === 0)?.explanation).toBeUndefined();
 
     expect(game.puzzleIds).toEqual([`${game.id}:4`]);
     const puzzle = (await repos.puzzles.get(game.puzzleIds[0]))!;
@@ -103,6 +108,20 @@ describe('importGame', () => {
     expect(await repos.games.list()).toHaveLength(0);
     expect(await repos.puzzles.get(game.puzzleIds[0])).toBeUndefined();
     expect(await repos.srs.byKind('personalPuzzle')).toHaveLength(0);
+  });
+
+  it('explains a move of an older game on demand and saves it', async () => {
+    const gi = createGameImport({ repos, rules, scheduler, analyse: fakeAnalyse, now });
+    const game = await gi.importGame(PGN, parseGameText(PGN, rules), 'white', { movetimeMs: 10 });
+    await repos.games.updateReview(game.id, 4, { explanation: undefined });
+    expect((await repos.games.get(game.id))!.reviews.find((r) => r.ply === 4)!.explanation).toBeUndefined();
+
+    const e = await gi.explain(game.id, 4);
+    expect(e?.whyBest[0]).toMatch(/^Nf3 develops the knight/);
+    expect((await repos.games.get(game.id))!.reviews.find((r) => r.ply === 4)!.explanation).toEqual(e);
+    // Puzzles and cards are untouched.
+    expect(await repos.srs.byKind('personalPuzzle')).toHaveLength(1);
+    expect(await gi.explain(game.id, 0)).toBeNull();
   });
 
   it('reviews a personal puzzle through the SRS', async () => {
