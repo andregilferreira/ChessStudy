@@ -3,3 +3,10 @@ dist
 .cache
 stats.html
 *.local
+
+# secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
