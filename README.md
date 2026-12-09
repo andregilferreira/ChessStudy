@@ -8,6 +8,9 @@
 
 **[Try it live →](https://andregilferreira.github.io/ChessStudy/)**
 
+![Solving a tactics puzzle: a knight fork wins the queen](docs/screenshots/tactics.gif)
+*A tactics puzzle from the Lichess database: a knight fork wins the queen, and the puzzle rating updates.*
+
 ## Features
 - **Onboarding and daily plan** based on your level and the content types you choose.
 - **Tactics** puzzles and **opening** repertoire training.
