@@ -1,5 +1,7 @@
 # ChessStudy
 
+[![Tests](https://github.com/andregilferreira/ChessStudy/actions/workflows/tests.yml/badge.svg)](https://github.com/andregilferreira/ChessStudy/actions/workflows/tests.yml)
+
 **A chess trainer that plans your study for you.** It builds a daily plan from tactics, openings and endgames, and uses spaced repetition so you review each position just before you'd forget it. Endgames are played out against Stockfish, running in the browser.
 
 ![Weekly study plan](docs/screenshots/plan.png)
